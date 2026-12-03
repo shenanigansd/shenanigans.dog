@@ -1,0 +1,179 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+
+const pageTitle = "Pace Butler contact log";
+
+type Channel = "email" | "call" | "voicemail" | "blocked";
+
+interface Contact {
+  /** Local time, America/Chicago. */
+  when: string;
+  channel: Channel;
+  from: string;
+  /** Phone number or email address the contact came from. */
+  source: string;
+  to: string;
+  note: string;
+}
+
+// Newest first. Times are US Central.
+const contacts: Contact[] = [
+  {
+    when: "2026-12-03 14:32",
+    channel: "email",
+    from: "William Pounds",
+    source: "wpounds@pacebutler.com",
+    to: "my work email",
+    note: 'Subject "My contact info". Rejected by my *@pacebutler.com mail filter.',
+  },
+  {
+    when: "2026-12-03 14:31",
+    channel: "voicemail",
+    from: "William Pounds",
+    source: "+1 405-463-1273",
+    to: "my personal cell",
+    note: "Voicemail.",
+  },
+  {
+    when: "2026-12-01 11:29",
+    channel: "email",
+    from: "William Pounds",
+    source: "wpounds@pacebutler.com",
+    to: "my work email",
+    note: 'Subject "Welcome back from the holiday". Rejected by my *@pacebutler.com mail filter.',
+  },
+  {
+    when: "2026-11-18 08:50",
+    channel: "email",
+    from: "William Pounds",
+    source: "wpounds@pacebutler.com",
+    to: "my work email",
+    note: 'Subject "Just checking in". Rejected by my *@pacebutler.com mail filter.',
+  },
+  {
+    when: "2026-11-18 05:50",
+    channel: "voicemail",
+    from: "William Pounds",
+    source: "+1 405-463-1273",
+    to: "my personal cell",
+    note: "Voicemail at 5:50 in the morning.",
+  },
+  {
+    when: "2026-11-05 09:19",
+    channel: "call",
+    from: "William Pounds",
+    source: "+1 405-463-1273",
+    to: "the work main line, then my work line",
+    note: 'Asked the front desk "to speak to IT", then left a voicemail on my work line.',
+  },
+  {
+    when: "2026-11-03 10:18",
+    channel: "email",
+    from: "William Pounds",
+    source: "wpounds@pacebutler.com",
+    to: "my work email",
+    note: 'Subject "Pumpkin spice season is here!". Rejected by my *@pacebutler.com mail filter.',
+  },
+  {
+    when: "2026-10-20 08:46",
+    channel: "email",
+    from: "William Pounds",
+    source: "wpounds@pacebutler.com",
+    to: "my work email",
+    note: 'Subject "My contact info". Rejected by my *@pacebutler.com mail filter.',
+  },
+  {
+    when: "2026-10-06 10:13",
+    channel: "email",
+    from: "William Pounds",
+    source: "wpounds@pacebutler.com",
+    to: "my work email",
+    note: 'Subject "the ghost of iOS past". Rejected by my *@pacebutler.com mail filter.',
+  },
+  {
+    when: "2026-10-02 10:06",
+    channel: "call",
+    from: "William Pounds",
+    source: "+1 405-463-1273",
+    to: "the work main line, then my work line",
+    note: 'Asked the front desk "to speak to IT", then left a voicemail on my work line.',
+  },
+  {
+    when: "2026-09-18 09:40",
+    channel: "email",
+    from: "William Pounds",
+    source: "wpounds@pacebutler.com",
+    to: "my work email",
+    note: 'Subject "I Would Like To Introduce Myself". Rejected by my *@pacebutler.com mail filter.',
+  },
+];
+
+// Numbers blocked tenant-wide in our work phone system.
+const blockedNumbers = [
+  {
+    name: "Ashley (Pace Butler)",
+    number: "+1 405-755-3131",
+    blocked: "before June 2026 (older than my audit log)",
+  },
+];
+
+// Earlier senders, from before the domain block. Exact dates are gone.
+const emailSenders = ["carter@pacebutler.com", "kitina@pacebutler.com"];
+
+const first = contacts.at(-1)?.when.slice(0, 10);
+const total = contacts.length;
+---
+
+<BaseLayout pageTitle={pageTitle}>
+  <div class="prose">
+    <h1>{pageTitle}</h1>
+    <p>
+      Pace Butler keeps making unsolicited sales contacts with me, at work and on
+      my personal phone. I never asked them to. I've blocked their
+      email domain and their numbers, so now they just call from new ones.
+      This is the running record I'm using for my FCC complaint.
+    </p>
+    <p>
+      <strong>{total}</strong> logged contacts since {first}. Times are US
+      Central. Email times come from my mail server's message trace.
+    </p>
+
+    <h2>Timeline</h2>
+  </div>
+  <ul class="now">
+    {
+      contacts.map((c) => (
+        <li>
+          <span class="k">{c.when}</span>
+          <span class="v">
+            <strong>{c.channel}</strong> from {c.from} (
+            <span class="mono">{c.source}</span>) to {c.to}. {c.note}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="prose">
+    <h2>Blocked numbers</h2>
+    <ul>
+      {
+        blockedNumbers.map((b) => (
+          <li>
+            {b.name}: <code>{b.number}</code>
+            {`, blocked ${b.blocked}`}
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2>Email senders</h2>
+    <p>
+      I've blocked everything from <code>*@pacebutler.com</code> for years.
+      They still send to my work address, and the filter rejects it (the
+      emails in the timeline above). Years ago, before the block, mail came
+      from these addresses too:
+    </p>
+    <ul>{emailSenders.map((e) => <li><code>{e}</code></li>)}</ul>
+  </div>
+</BaseLayout>
